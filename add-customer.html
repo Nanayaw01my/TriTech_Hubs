@@ -6,6 +6,102 @@
     <title>Tritech Hub - Add Customer</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .image-upload-section {
+            margin-bottom: 20px;
+        }
+        
+        .image-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #8e8e93;
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .upload-box {
+            border: 2px dashed #e5e5ea;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f9fafb;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .upload-box:active {
+            background: #f3f4f6;
+            transform: scale(0.98);
+        }
+        
+        .upload-box i {
+            font-size: 32px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+        
+        .upload-box span {
+            font-size: 12px;
+            color: #6b7280;
+            display: block;
+        }
+        
+        .image-preview {
+            margin-top: 12px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            max-height: 150px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .image-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .customer-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .photo-preview {
+            text-align: center;
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+    </style>
 </head>
 <body>
 <div class="app">
@@ -29,7 +125,43 @@
         </div>
         
         <div class="form-group">
-            <input class="form-input" id="ghanaCard" placeholder="Ghana Card number">
+            <input class="form-input" id="ghanaCard" placeholder="Ghana Card number *">
+        </div>
+        
+        <!-- Customer Photo -->
+        <div class="image-upload-section">
+            <div class="image-label">Customer Photo</div>
+            <div class="upload-box" onclick="document.getElementById('customerPhotoInput').click()">
+                <i class="fas fa-camera"></i>
+                <span>Tap to take or upload customer photo</span>
+            </div>
+            <div id="customerPhotoPreview" class="photo-preview" style="margin-top: 12px;"></div>
+            <input type="file" id="customerPhotoInput" class="hidden-input" accept="image/*" capture="environment" onchange="previewCustomerPhoto(this)">
+        </div>
+        
+        <!-- Ghana Card Photos -->
+        <div class="section-divider">Ghana Card Images</div>
+        
+        <div class="image-row">
+            <div class="image-upload-section">
+                <div class="image-label">Front Side</div>
+                <div class="upload-box" onclick="document.getElementById('cardFrontInput').click()">
+                    <i class="fas fa-id-card"></i>
+                    <span>Tap to capture front</span>
+                </div>
+                <div id="cardFrontPreview"></div>
+                <input type="file" id="cardFrontInput" class="hidden-input" accept="image/*" capture="environment" onchange="previewCardFront(this)">
+            </div>
+            
+            <div class="image-upload-section">
+                <div class="image-label">Back Side</div>
+                <div class="upload-box" onclick="document.getElementById('cardBackInput').click()">
+                    <i class="fas fa-id-card"></i>
+                    <span>Tap to capture back</span>
+                </div>
+                <div id="cardBackPreview"></div>
+                <input type="file" id="cardBackInput" class="hidden-input" accept="image/*" capture="environment" onchange="previewCardBack(this)">
+            </div>
         </div>
         
         <div class="section-divider">Device Information</div>
@@ -58,14 +190,89 @@
 
 <script src="script.js"></script>
 <script>
+// Store image data as base64
+let customerPhotoBase64 = '';
+let cardFrontBase64 = '';
+let cardBackBase64 = '';
+
+function previewCustomerPhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            customerPhotoBase64 = e.target.result;
+            document.getElementById('customerPhotoPreview').innerHTML = `
+                <div class="image-preview">
+                    <img src="${customerPhotoBase64}" class="customer-photo" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+                    <div class="remove-image" onclick="removeCustomerPhoto(event)">×</div>
+                </div>
+            `;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function previewCardFront(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            cardFrontBase64 = e.target.result;
+            document.getElementById('cardFrontPreview').innerHTML = `
+                <div class="image-preview">
+                    <img src="${cardFrontBase64}" style="width: 100%; max-height: 120px; border-radius: 8px; object-fit: cover;">
+                    <div class="remove-image" onclick="removeCardFront(event)">×</div>
+                </div>
+            `;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function previewCardBack(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            cardBackBase64 = e.target.result;
+            document.getElementById('cardBackPreview').innerHTML = `
+                <div class="image-preview">
+                    <img src="${cardBackBase64}" style="width: 100%; max-height: 120px; border-radius: 8px; object-fit: cover;">
+                    <div class="remove-image" onclick="removeCardBack(event)">×</div>
+                </div>
+            `;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function removeCustomerPhoto(event) {
+    event.stopPropagation();
+    customerPhotoBase64 = '';
+    document.getElementById('customerPhotoPreview').innerHTML = '';
+    document.getElementById('customerPhotoInput').value = '';
+}
+
+function removeCardFront(event) {
+    event.stopPropagation();
+    cardFrontBase64 = '';
+    document.getElementById('cardFrontPreview').innerHTML = '';
+    document.getElementById('cardFrontInput').value = '';
+}
+
+function removeCardBack(event) {
+    event.stopPropagation();
+    cardBackBase64 = '';
+    document.getElementById('cardBackPreview').innerHTML = '';
+    document.getElementById('cardBackInput').value = '';
+}
+
 function addNewCustomer() {
     const name = document.getElementById('fullName').value.trim();
     const phone = document.getElementById('phone').value.trim();
+    const ghanaCard = document.getElementById('ghanaCard').value.trim();
     const model = document.getElementById('model').value.trim();
     const totalPrice = parseFloat(document.getElementById('totalPrice').value);
     const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
     
-    if (!name || !phone || !model || !totalPrice) {
+    if (!name || !phone || !ghanaCard || !model || !totalPrice) {
         showToast('Please fill all required fields (*)', 'error');
         return;
     }
@@ -74,7 +281,10 @@ function addNewCustomer() {
         name: name,
         phone: phone,
         email: document.getElementById('email').value,
-        ghanaCard: document.getElementById('ghanaCard').value || '—',
+        ghanaCard: ghanaCard,
+        ghanaCardFront: cardFrontBase64,
+        ghanaCardBack: cardBackBase64,
+        customerPhoto: customerPhotoBase64,
         model: model,
         imei: document.getElementById('imei').value,
         mdmId: document.getElementById('mdmId').value,
@@ -83,6 +293,7 @@ function addNewCustomer() {
     });
     
     if (result) {
+        // Clear form
         document.getElementById('fullName').value = '';
         document.getElementById('phone').value = '';
         document.getElementById('email').value = '';
@@ -93,9 +304,21 @@ function addNewCustomer() {
         document.getElementById('totalPrice').value = '';
         document.getElementById('downPayment').value = '';
         
+        // Clear images
+        customerPhotoBase64 = '';
+        cardFrontBase64 = '';
+        cardBackBase64 = '';
+        document.getElementById('customerPhotoPreview').innerHTML = '';
+        document.getElementById('cardFrontPreview').innerHTML = '';
+        document.getElementById('cardBackPreview').innerHTML = '';
+        document.getElementById('customerPhotoInput').value = '';
+        document.getElementById('cardFrontInput').value = '';
+        document.getElementById('cardBackInput').value = '';
+        
+        showToast(`${name} added successfully`);
         setTimeout(() => {
             window.location.href = 'customers.html';
-        }, 1000);
+        }, 1500);
     }
 }
 
