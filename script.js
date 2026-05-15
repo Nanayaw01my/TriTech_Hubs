@@ -1,9 +1,66 @@
 // ==================== DATA MANAGEMENT ====================
 
 let devices = JSON.parse(localStorage.getItem('tritech_devices') || 'null') || [
-    {id:1, name:"Kwame Asante", phone:"+233 20 123 4567", email:"kwame@tritech.com", ghanaCard:"GHA-123456789-1", model:"iPhone 15 Pro", imei:"354123456789012", mdmId:"MDM001", locked:false, paid:6500, total:12000, amountDue:5500, overdue:false, deviceStatus:"active", purchaseDate:"2024-01-15"},
-    {id:2, name:"Abena Osei", phone:"+233 24 987 6543", email:"abena@tritech.com", ghanaCard:"GHA-987654321-2", model:"iPhone 14 Pro Max", imei:"354198765432109", mdmId:"MDM002", locked:true, paid:4000, total:13000, amountDue:9000, overdue:true, deviceStatus:"locked", purchaseDate:"2024-01-20"},
-    {id:3, name:"Kofi Darko", phone:"+233 55 321 7890", email:"kofi@tritech.com", ghanaCard:"GHA-456789123-3", model:"iPhone 14", imei:"354111222333444", mdmId:"MDM003", locked:false, paid:9500, total:10500, amountDue:1000, overdue:false, deviceStatus:"active", purchaseDate:"2024-02-01"}
+    {
+        id: 1, 
+        name: "Kwame Asante", 
+        phone: "+233 20 123 4567", 
+        email: "kwame@tritech.com", 
+        ghanaCard: "GHA-123456789-1",
+        ghanaCardFront: "",
+        ghanaCardBack: "",
+        customerPhoto: "",
+        model: "iPhone 15 Pro", 
+        imei: "354123456789012", 
+        mdmId: "MDM001", 
+        locked: false, 
+        paid: 6500, 
+        total: 12000, 
+        amountDue: 5500, 
+        overdue: false, 
+        deviceStatus: "active", 
+        purchaseDate: "2024-01-15"
+    },
+    {
+        id: 2, 
+        name: "Abena Osei", 
+        phone: "+233 24 987 6543", 
+        email: "abena@tritech.com", 
+        ghanaCard: "GHA-987654321-2",
+        ghanaCardFront: "",
+        ghanaCardBack: "",
+        customerPhoto: "",
+        model: "iPhone 14 Pro Max", 
+        imei: "354198765432109", 
+        mdmId: "MDM002", 
+        locked: true, 
+        paid: 4000, 
+        total: 13000, 
+        amountDue: 9000, 
+        overdue: true, 
+        deviceStatus: "locked", 
+        purchaseDate: "2024-01-20"
+    },
+    {
+        id: 3, 
+        name: "Kofi Darko", 
+        phone: "+233 55 321 7890", 
+        email: "kofi@tritech.com", 
+        ghanaCard: "GHA-456789123-3",
+        ghanaCardFront: "",
+        ghanaCardBack: "",
+        customerPhoto: "",
+        model: "iPhone 14", 
+        imei: "354111222333444", 
+        mdmId: "MDM003", 
+        locked: false, 
+        paid: 9500, 
+        total: 10500, 
+        amountDue: 1000, 
+        overdue: false, 
+        deviceStatus: "active", 
+        purchaseDate: "2024-02-01"
+    }
 ];
 
 let staffMembers = JSON.parse(localStorage.getItem('tritech_staff') || 'null') || [
@@ -95,6 +152,9 @@ function addCustomerWithDevice(data) {
         phone: data.phone,
         email: data.email || '',
         ghanaCard: data.ghanaCard || '—',
+        ghanaCardFront: data.ghanaCardFront || '',
+        ghanaCardBack: data.ghanaCardBack || '',
+        customerPhoto: data.customerPhoto || '',
         model: data.model,
         imei: data.imei || '',
         mdmId: data.mdmId || '',
@@ -133,6 +193,9 @@ function getAllCustomers() {
                 phone: device.phone,
                 email: device.email,
                 ghanaCard: device.ghanaCard,
+                ghanaCardFront: device.ghanaCardFront || '',
+                ghanaCardBack: device.ghanaCardBack || '',
+                customerPhoto: device.customerPhoto || '',
                 deviceCount: 1,
                 totalPaid: device.paid,
                 totalRemaining: device.amountDue,
@@ -157,6 +220,9 @@ function getCustomerSummary(customerName) {
         phone: customerDevices[0].phone,
         email: customerDevices[0].email,
         ghanaCard: customerDevices[0].ghanaCard,
+        ghanaCardFront: customerDevices[0].ghanaCardFront || '',
+        ghanaCardBack: customerDevices[0].ghanaCardBack || '',
+        customerPhoto: customerDevices[0].customerPhoto || '',
         deviceCount: customerDevices.length,
         totalPaid: customerDevices.reduce((sum, d) => sum + d.paid, 0),
         totalRemaining: customerDevices.reduce((sum, d) => sum + d.amountDue, 0),
@@ -192,6 +258,7 @@ function recordPayment(deviceId, amount) {
     
     saveData();
     savePayments();
+    showToast(`Payment of ${fmtGHS(amount)} recorded`);
     return true;
 }
 
@@ -201,6 +268,7 @@ function toggleDeviceLock(deviceId) {
         device.locked = !device.locked;
         device.deviceStatus = device.locked ? 'locked' : 'active';
         saveData();
+        showToast(`${device.model} ${device.locked ? 'locked' : 'unlocked'}`);
         return device.locked;
     }
     return false;
@@ -221,14 +289,17 @@ function addStaffMember(data) {
     };
     staffMembers.push(newStaff);
     saveStaff();
+    showToast(`${data.name} added to staff`);
     return newStaff;
 }
 
 function deleteStaffMember(id) {
     const index = staffMembers.findIndex(s => s.id === id);
     if (index !== -1) {
+        const name = staffMembers[index].name;
         staffMembers.splice(index, 1);
         saveStaff();
+        showToast(`${name} removed from staff`);
         return true;
     }
     return false;
@@ -276,6 +347,7 @@ function importData(jsonData) {
         saveData();
         saveStaff();
         savePayments();
+        showToast('Data imported successfully');
         return true;
     } catch (error) {
         showToast('Error importing data', 'error');
