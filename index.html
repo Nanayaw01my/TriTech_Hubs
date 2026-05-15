@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <!-- Login Screen - ADDED 'active' class so it shows -->
+    <div id="screen-login" class="screen active login">
+        <div class="login-logo">
+            <i class="fas fa-mobile-alt"></i>
+        </div>
+        <h2>Tritech Hub</h2>
+        <p>MDM Control & Device Management</p>
+        <form class="login-form" onsubmit="doLogin(event)">
+            <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email" value="admin@tritech.com">
+            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" value="admin123">
+            <div id="loginError" style="display:none;color:#dc2626;font-size:13px;text-align:center;margin-bottom:10px;">Invalid credentials. Use admin@tritech.com / admin123</div>
+            <button type="submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Sign in</button>
+        </form>
+    </div>
+
+    <!-- Dashboard (hidden by default) -->
+    <div id="screen-dash" class="screen dashboard">
+        <div class="hdr">
+            <div class="hdr-left">
+                <h1 id="dashGreeting">Tritech Hub</h1>
+                <p>Device Management Dashboard</p>
+            </div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="sec">
+            <div class="sec-title">Quick Actions</div>
+        </div>
+        <div class="qa-grid">
+            <a href="add-customer.html" class="qa">
+                <i class="fas fa-user-plus"></i>
+                <div class="qa-title">Add Customer</div>
+                <div class="qa-sub">Register new device</div>
+            </a>
+            <a href="customers.html" class="qa">
+                <i class="fas fa-users"></i>
+                <div class="qa-title">Customers</div>
+                <div class="qa-sub">View all customers</div>
+            </a>
+            <a href="devices.html" class="qa">
+                <i class="fas fa-mobile-alt"></i>
+                <div class="qa-title">Devices</div>
+                <div class="qa-sub">All devices</div>
+            </a>
+            <a href="staff.html" class="qa">
+                <i class="fas fa-briefcase"></i>
+                <div class="qa-title">Staff</div>
+                <div class="qa-sub">Manage team</div>
+            </a>
+            <a href="reports.html" class="qa">
+                <i class="fas fa-chart-bar"></i>
+                <div class="qa-title">Reports</div>
+                <div class="qa-sub">Analytics</div>
+            </a>
+        </div>
+
+        <div class="sec">
+            <div class="sec-title">Recent Devices</div>
+            <div id="recentList"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function doLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const pass = document.getElementById('loginPassword').value;
+    
+    if (email === 'admin@tritech.com' && pass === 'admin123') {
+        localStorage.setItem('tritech_loggedIn', 'true');
+        localStorage.setItem('tritech_user', email);
+        
+        // Hide login, show dashboard
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-dash').classList.add('active');
+        document.getElementById('dashGreeting').innerHTML = 'Welcome back, Admin';
+        
+        renderDashboard();
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+        document.getElementById('loginPassword').value = '';
+    }
+}
+
+function renderDashboard() {
+    const stats = getDashboardStats();
+    document.getElementById('statsGrid').innerHTML = `
+        <div class="stat"><i class="fas fa-mobile-alt stat-icon si-devices"></i><div class="stat-val">${stats.totalDevices}</div><div class="stat-lbl">Devices</div></div>
+        <div class="stat"><i class="fas fa-lock stat-icon si-locked"></i><div class="stat-val">${stats.lockedDevices}</div><div class="stat-lbl">Locked</div></div>
+        <div class="stat"><i class="fas fa-exclamation-circle stat-icon si-overdue"></i><div class="stat-val">${stats.overdueDevices}</div><div class="stat-lbl">Overdue</div></div>
+        <div class="stat"><i class="fas fa-coins stat-icon si-revenue"></i><div class="stat-val">${fmtGHS(stats.totalRevenue)}</div><div class="stat-lbl">Revenue</div></div>
+    `;
+    
+    const recent = getRecentDevices(5);
+    document.getElementById('recentList').innerHTML = recent.length ? recent.map(d => `
+        <div class="dcard" onclick="viewDevice(${d.id})">
+            <div class="dcard-icon ${d.locked ? 'red' : 'green'}"><i class="fas fa-mobile-alt"></i></div>
+            <div class="dcard-body">
+                <div class="dcard-name">${d.model}</div>
+                <div class="dcard-sub">${d.name}</div>
+                <span class="pill ${d.locked ? 'pill-red' : d.overdue ? 'pill-amber' : 'pill-green'}">${d.locked ? 'Locked' : d.overdue ? 'Overdue' : 'Active'}</span>
+            </div>
+            <div class="dcard-right">
+                <div class="dcard-amt">${fmtGHS(d.amountDue)}</div>
+                <div class="dcard-paid">paid ${fmtGHS(d.paid)}</div>
+            </div>
+        </div>
+    `).join('') : '<div class="empty"><i class="fas fa-mobile-alt"></i>No devices found</div>';
+}
+
+function viewDevice(id) {
+    localStorage.setItem('view_device_id', id);
+    window.location.href = 'device-detail.html';
+}
+
+function logout() {
+    localStorage.removeItem('tritech_loggedIn');
+    document.getElementById('screen-dash').classList.remove('active');
+    document.getElementById('screen-login').classList.add('active');
+    document.getElementById('loginEmail').value = 'admin@tritech.com';
+    document.getElementById('loginPassword').value = 'admin123';
+    document.getElementById('loginError').style.display = 'none';
+    showToast('Logged out successfully');
+}
+
+// Check if already logged in
+if (localStorage.getItem('tritech_loggedIn')) {
+    document.getElementById('screen-login').classList.remove('active');
+    document.getElementById('screen-dash').classList.add('active');
+    renderDashboard();
+}
+</script>
+</body>
+</html>

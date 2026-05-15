@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Reports</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .report-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e8e8ed;
+        }
+        .report-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .export-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 14px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">Reports & Analytics</h1>
+        </div>
+    </div>
+    
+    <div class="sec">
+        <div class="report-card">
+            <div class="report-title"><i class="fas fa-chart-line"></i> Financial Summary</div>
+            <div id="financialSummary"></div>
+        </div>
+        
+        <div class="report-card">
+            <div class="report-title"><i class="fas fa-chart-pie"></i> Device Status</div>
+            <div id="deviceStatus"></div>
+        </div>
+        
+        <div class="report-card">
+            <div class="report-title"><i class="fas fa-download"></i> Data Management</div>
+            <button class="export-btn" onclick="exportAllData()"><i class="fas fa-download"></i> Export All Data (Backup)</button>
+            <div class="stat-row" style="margin-top: 16px;">
+                <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllData(this)">
+                <button class="export-btn" onclick="document.getElementById('importFile').click()" style="background:#378add;margin-top:8px;">
+                    <i class="fas fa-upload"></i> Import Data (Restore)
+                </button>
+            </div>
+            <button class="export-btn" onclick="clearAllData()" style="background:#dc2626;margin-top:8px;">
+                <i class="fas fa-trash-alt"></i> Clear All Data
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function renderReports() {
+    const paymentReport = getPaymentReport();
+    const deviceStatus = getDashboardStats();
+    
+    document.getElementById('financialSummary').innerHTML = `
+        <div class="stat-row"><span>Total Revenue</span><span style="color:#059669;font-weight:700;">${fmtGHS(paymentReport.totalPaid)}</span></div>
+        <div class="stat-row"><span>Pending Payments</span><span style="color:#dc2626;font-weight:700;">${fmtGHS(paymentReport.totalDue)}</span></div>
+        <div class="stat-row"><span>Collection Rate</span><span><strong>${paymentReport.collectionRate}%</strong></span></div>
+        <div class="stat-row"><span>Fully Paid Devices</span><span>${paymentReport.fullyPaidCount}</span></div>
+    `;
+    
+    document.getElementById('deviceStatus').innerHTML = `
+        <div class="stat-row"><span>🔓 Active Devices</span><span><strong>${deviceStatus.totalDevices - deviceStatus.lockedDevices}</strong></span></div>
+        <div class="stat-row"><span>🔒 Locked Devices</span><span style="color:#dc2626;"><strong>${deviceStatus.lockedDevices}</strong></span></div>
+        <div class="stat-row"><span>⚠️ Overdue Payments</span><span style="color:#ef9f27;"><strong>${deviceStatus.overdueDevices}</strong></span></div>
+        <div class="stat-row"><span>📱 Total Devices</span><span><strong>${deviceStatus.totalDevices}</strong></span></div>
+    `;
+}
+
+function exportAllData() {
+    exportData();
+}
+
+function importAllData(input) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        if (importData(e.target.result)) {
+            showToast('Data imported successfully');
+            setTimeout(() => window.location.reload(), 1000);
+        }
+    };
+    reader.readAsText(file);
+}
+
+renderReports();
+</script>
+</body>
+</html>

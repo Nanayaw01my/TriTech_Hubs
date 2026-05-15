@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Staff Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">Staff Members</h1>
+        </div>
+        <button class="back-btn" onclick="openAddStaffModal()" style="background:#eaf3de">
+            <i class="fas fa-plus" style="color:#059669"></i>
+        </button>
+    </div>
+    
+    <div class="sec">
+        <div id="staffList"></div>
+    </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div id="staffModal" class="modal-overlay" onclick="closeStaffModal()">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Add New Staff</div>
+        <input class="form-input" id="staffName" placeholder="Full name *">
+        <input class="form-input" id="staffEmail" placeholder="Email *">
+        <input class="form-input" id="staffPhone" placeholder="Phone number">
+        <select class="form-input" id="staffRole">
+            <option>Admin</option>
+            <option>Sales Agent</option>
+            <option>Technician</option>
+            <option>Manager</option>
+        </select>
+        <button class="btn-primary" onclick="addStaff()" style="margin-top: 16px;">Add Staff Member</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function renderStaff() {
+    const staff = getAllStaff();
+    document.getElementById('staffList').innerHTML = staff.length ? staff.map(s => `
+        <div class="staff-item">
+            <div class="staff-avatar">${initials(s.name)}</div>
+            <div style="flex:1">
+                <div class="staff-name">${s.name}</div>
+                <div class="staff-email">${s.email}</div>
+                <div class="staff-phone">${s.phone || ''}</div>
+                <span class="role-pill">${s.role}</span>
+            </div>
+            <button class="delete-staff-btn" onclick="removeStaff(${s.id})">
+                <i class="fas fa-trash-alt"></i>
+            </button>
+        </div>
+    `).join('') : '<div class="empty"><i class="fas fa-users"></i>No staff members yet</div>';
+}
+
+function openAddStaffModal() { document.getElementById('staffModal').classList.add('open'); }
+function closeStaffModal() { document.getElementById('staffModal').classList.remove('open'); }
+
+function addStaff() {
+    const name = document.getElementById('staffName').value.trim();
+    const email = document.getElementById('staffEmail').value.trim();
+    if (!name || !email) { showToast('Please fill name and email', 'error'); return; }
+    
+    addStaffMember({ name, email, phone: document.getElementById('staffPhone').value, role: document.getElementById('staffRole').value });
+    closeStaffModal();
+    document.getElementById('staffName').value = '';
+    document.getElementById('staffEmail').value = '';
+    document.getElementById('staffPhone').value = '';
+    renderStaff();
+    showToast(`${name} added to staff`);
+}
+
+function removeStaff(id) {
+    if (confirm('Remove this staff member?')) {
+        const result = deleteStaffMember(id);
+        if (result) { renderStaff(); showToast('Staff removed'); }
+    }
+}
+
+renderStaff();
+</script>
+</body>
+</html>

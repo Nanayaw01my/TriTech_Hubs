@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Customers</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">All Customers</h1>
+        </div>
+        <div style="font-size:12px;color:#8e8e93" id="custCount"></div>
+    </div>
+    
+    <div class="search-wrap">
+        <input class="form-input" id="searchCustomer" placeholder="Search by name or phone..." onkeyup="renderCustomers()">
+    </div>
+    
+    <div class="sec">
+        <div id="customerList"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function renderCustomers() {
+    const searchTerm = document.getElementById('searchCustomer')?.value.toLowerCase() || '';
+    const customers = getAllCustomers();
+    
+    let filtered = customers;
+    if (searchTerm) {
+        filtered = customers.filter(c => 
+            c.name.toLowerCase().includes(searchTerm) || 
+            c.phone.includes(searchTerm)
+        );
+    }
+    
+    document.getElementById('custCount').innerHTML = `${filtered.length} customer${filtered.length !== 1 ? 's' : ''}`;
+    document.getElementById('customerList').innerHTML = filtered.length ? filtered.map(c => `
+        <div class="ccard">
+            <div class="ccard-avatar">${initials(c.name)}</div>
+            <div class="ccard-body">
+                <div class="ccard-name">${c.name}</div>
+                <div class="ccard-phone">${c.phone}</div>
+                <div class="ccard-meta">${c.deviceCount} device(s) · ${fmtGHS(c.totalRemaining)} remaining</div>
+            </div>
+            <div class="ccard-actions">
+                <button class="cbtn cbtn-view" onclick="viewCustomer('${c.name}')">View</button>
+                <button class="cbtn cbtn-del" onclick="deleteCustomer('${c.name}')">Delete</button>
+            </div>
+        </div>
+    `).join('') : '<div class="empty"><i class="fas fa-users"></i>No customers found</div>';
+}
+
+function viewCustomer(name) {
+    localStorage.setItem('view_customer', name);
+    window.location.href = 'customer-detail.html';
+}
+
+renderCustomers();
+</script>
+</body>
+</html>

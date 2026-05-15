@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Customer Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .customer-header {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+        .customer-avatar {
+            width: 100px; height: 100px; background: rgba(255,255,255,0.2); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+            font-size: 48px; font-weight: 700;
+        }
+        .customer-name { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: -20px 16px 16px; }
+        .summary-card { background: white; border-radius: 16px; padding: 16px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .summary-value { font-size: 20px; font-weight: 700; }
+        .device-card { background: white; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #e8e8ed; cursor: pointer; }
+        .device-model { font-size: 16px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="customers.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">Customer Details</h1>
+        </div>
+    </div>
+    
+    <div id="customerContent"><div class="empty"><i class="fas fa-spinner fa-spin"></i><p>Loading...</p></div></div>
+</div>
+
+<script src="script.js"></script>
+<script>
+let currentCustomer = null;
+
+function loadCustomer() {
+    const customerName = localStorage.getItem('view_customer');
+    if (!customerName) { window.location.href = 'customers.html'; return; }
+    
+    currentCustomer = getCustomerSummary(customerName);
+    if (!currentCustomer) { showToast('Customer not found', 'error'); setTimeout(() => window.location.href = 'customers.html', 1500); return; }
+    
+    renderCustomerDetails();
+}
+
+function renderCustomerDetails() {
+    const html = `
+        <div class="customer-header">
+            <div class="customer-avatar">${initials(currentCustomer.name)}</div>
+            <div class="customer-name">${currentCustomer.name}</div>
+            <div>${currentCustomer.phone}</div>
+            <div>${currentCustomer.email || ''}</div>
+            <div>${currentCustomer.ghanaCard}</div>
+        </div>
+        
+        <div class="summary-cards">
+            <div class="summary-card"><div class="summary-value">${currentCustomer.deviceCount}</div><div>Devices</div></div>
+            <div class="summary-card"><div class="summary-value">${fmtGHS(currentCustomer.totalPaid)}</div><div>Paid</div></div>
+            <div class="summary-card"><div class="summary-value">${fmtGHS(currentCustomer.totalRemaining)}</div><div>Remaining</div></div>
+        </div>
+        
+        <div class="sec"><div class="sec-title">Devices (${currentCustomer.deviceCount})</div></div>
+        <div class="sec">
+            ${currentCustomer.devices.map(d => `
+                <div class="device-card" onclick="viewDevice(${d.id})">
+                    <div class="device-model">${d.model}</div>
+                    <div>Paid: ${fmtGHS(d.paid)} / ${fmtGHS(d.total)}</div>
+                    <div>Remaining: ${fmtGHS(d.amountDue)}</div>
+                    <span class="pill ${d.locked ? 'pill-red' : 'pill-green'}">${d.locked ? 'Locked' : 'Active'}</span>
+                </div>
+            `).join('')}
+        </div>
+        
+        <div class="action-buttons" style="margin: 16px;">
+            <button class="action-btn btn-payment" onclick="addDevice()" style="background:#059669;color:white;padding:14px;border-radius:14px;border:none;width:100%;">
+                <i class="fas fa-plus"></i> Add New Device
+            </button>
+        </div>
+    `;
+    document.getElementById('customerContent').innerHTML = html;
+}
+
+function viewDevice(deviceId) {
+    localStorage.setItem('view_device_id', deviceId);
+    window.location.href = 'device-detail.html';
+}
+
+function addDevice() {
+    localStorage.setItem('prefill_customer_name', currentCustomer.name);
+    localStorage.setItem('prefill_customer_phone', currentCustomer.phone);
+    localStorage.setItem('prefill_customer_email', currentCustomer.email || '');
+    localStorage.setItem('prefill_customer_card', currentCustomer.ghanaCard);
+    window.location.href = 'add-customer.html';
+}
+
+loadCustomer();
+</script>
+</body>
+</html>

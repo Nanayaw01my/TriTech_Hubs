@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Add Customer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">Add New Customer</h1>
+        </div>
+    </div>
+    
+    <div class="form-sec">
+        <div class="section-divider">Customer Information</div>
+        
+        <div class="form-group">
+            <input class="form-input" id="fullName" placeholder="Full name *">
+        </div>
+        
+        <div class="form-row">
+            <input class="form-input" id="phone" placeholder="Phone number *">
+            <input class="form-input" id="email" placeholder="Email address">
+        </div>
+        
+        <div class="form-group">
+            <input class="form-input" id="ghanaCard" placeholder="Ghana Card number">
+        </div>
+        
+        <div class="section-divider">Device Information</div>
+        
+        <div class="form-group">
+            <input class="form-input" id="model" placeholder="iPhone model *">
+        </div>
+        
+        <div class="form-row">
+            <input class="form-input" id="imei" placeholder="IMEI number">
+            <input class="form-input" id="mdmId" placeholder="MDM ID">
+        </div>
+        
+        <div class="section-divider">Payment Details</div>
+        
+        <div class="form-row">
+            <input class="form-input" id="totalPrice" type="number" placeholder="Total price (₵) *">
+            <input class="form-input" id="downPayment" type="number" placeholder="Down payment (₵)">
+        </div>
+        
+        <button class="btn-primary" onclick="addNewCustomer()">
+            <i class="fas fa-check"></i> Add Customer & Device
+        </button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function addNewCustomer() {
+    const name = document.getElementById('fullName').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const model = document.getElementById('model').value.trim();
+    const totalPrice = parseFloat(document.getElementById('totalPrice').value);
+    const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+    
+    if (!name || !phone || !model || !totalPrice) {
+        showToast('Please fill all required fields (*)', 'error');
+        return;
+    }
+    
+    const result = addCustomerWithDevice({
+        name: name,
+        phone: phone,
+        email: document.getElementById('email').value,
+        ghanaCard: document.getElementById('ghanaCard').value || '—',
+        model: model,
+        imei: document.getElementById('imei').value,
+        mdmId: document.getElementById('mdmId').value,
+        total: totalPrice,
+        paid: downPayment
+    });
+    
+    if (result) {
+        document.getElementById('fullName').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('ghanaCard').value = '';
+        document.getElementById('model').value = '';
+        document.getElementById('imei').value = '';
+        document.getElementById('mdmId').value = '';
+        document.getElementById('totalPrice').value = '';
+        document.getElementById('downPayment').value = '';
+        
+        setTimeout(() => {
+            window.location.href = 'customers.html';
+        }, 1000);
+    }
+}
+
+// Check for pre-filled data from customer detail page
+window.addEventListener('DOMContentLoaded', function() {
+    const prefillName = localStorage.getItem('prefill_customer_name');
+    if (prefillName) {
+        document.getElementById('fullName').value = prefillName;
+        document.getElementById('phone').value = localStorage.getItem('prefill_customer_phone') || '';
+        document.getElementById('email').value = localStorage.getItem('prefill_customer_email') || '';
+        document.getElementById('ghanaCard').value = localStorage.getItem('prefill_customer_card') || '';
+        
+        localStorage.removeItem('prefill_customer_name');
+        localStorage.removeItem('prefill_customer_phone');
+        localStorage.removeItem('prefill_customer_email');
+        localStorage.removeItem('prefill_customer_card');
+        
+        showToast('Customer info pre-filled');
+    }
+});
+</script>
+</body>
+</html>

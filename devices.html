@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tritech Hub - Devices</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+    <div class="hdr">
+        <div class="back-row">
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1 style="font-size:18px;">All Devices</h1>
+        </div>
+        <div style="font-size:12px;color:#8e8e93" id="deviceCount"></div>
+    </div>
+    
+    <div class="search-wrap">
+        <input class="form-input" id="searchDevice" placeholder="Search by model, customer, or IMEI..." onkeyup="renderDevices()">
+    </div>
+    
+    <div class="sec">
+        <div id="devicesList"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+function renderDevices() {
+    const searchTerm = document.getElementById('searchDevice')?.value.toLowerCase() || '';
+    let filtered = getAllDevices();
+    
+    if (searchTerm) {
+        filtered = filtered.filter(d => 
+            d.model.toLowerCase().includes(searchTerm) || 
+            d.name.toLowerCase().includes(searchTerm) ||
+            (d.imei && d.imei.includes(searchTerm))
+        );
+    }
+    
+    document.getElementById('deviceCount').innerHTML = `${filtered.length} device${filtered.length !== 1 ? 's' : ''}`;
+    document.getElementById('devicesList').innerHTML = filtered.length ? filtered.map(d => `
+        <div class="dcard" onclick="viewDevice(${d.id})">
+            <div class="dcard-icon ${d.locked ? 'red' : 'green'}"><i class="fas fa-mobile-alt"></i></div>
+            <div class="dcard-body">
+                <div class="dcard-name">${d.model}</div>
+                <div class="dcard-sub">${d.name} · ${d.phone}</div>
+                <span class="pill ${d.locked ? 'pill-red' : d.overdue ? 'pill-amber' : 'pill-green'}">${d.locked ? 'Locked' : d.overdue ? 'Overdue' : 'Active'}</span>
+            </div>
+            <div class="dcard-right">
+                <div class="dcard-amt">${fmtGHS(d.amountDue)}</div>
+                <div class="dcard-paid">${fmtGHS(d.paid)} paid</div>
+            </div>
+        </div>
+    `).join('') : '<div class="empty"><i class="fas fa-mobile-alt"></i>No devices found</div>';
+}
+
+function viewDevice(id) {
+    localStorage.setItem('view_device_id', id);
+    window.location.href = 'device-detail.html';
+}
+
+renderDevices();
+</script>
+</body>
+</html>
